@@ -17,10 +17,9 @@ SVARANVA-1 is an open-source text-to-speech (TTS) model that turns English text 
 
 *One hour of speech takes about 90 seconds on one Colab CPU core.*
 
-<a href="https://huggingface.co/Abhitodan/svaranva-1-voice/resolve/main/assets/launch.mp4"><img src="docs/media/launch.gif" width="100%" alt="Film about SVARANVA-1, a 2.59 MB offline text-to-speech model: its size next to other models, how it reads times and prices, and its American and Indian English voices"></a>
+https://github.com/user-attachments/assets/6aded613-fc86-49ca-a9d7-81d784eccd4b
 
 <p align="center">
-<a href="https://huggingface.co/Abhitodan/svaranva-1-voice/resolve/main/assets/launch.mp4"><b>▶ Play with sound</b></a> ·
 <a href="#quick-start">Quick start</a> ·
 <a href="#architecture">Architecture</a> ·
 <a href="#benchmark">Benchmark</a> ·
