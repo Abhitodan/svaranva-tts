@@ -19,6 +19,20 @@
 - **Limits of the judges:** both rate recordings of real people below our voice, so a higher score does not mean "more human". Only listeners can judge that.
 - **Size:** 2.59 MB against 79, 21 and 12 MB.
 
+## File size and published scores
+
+| Model | File size | Word error rate ↓ | Naturalness ↑ |
+|---|---:|---:|---:|
+| **SVARANVA-1** | **2.59 MB** | 1.19 % | 4.50 |
+| Paradee 8M, our starting point | 8 MB | 1.93 % | 4.38 |
+| micro-voca | 12 MB | 1.11 % | 4.53 |
+| tiny-voca | 21 MB | 1.10 % | **4.55** |
+| NeuTTS mini | 79 MB | **1.07 %** | 4.40 |
+| Phonon 31M | 103 MB | 1.66 % | 4.45 |
+| Kokoro-82M | 327 MB | 1.84 % | 4.51 |
+
+The SVARANVA-1 row is our own measurement. The others are the numbers published on the leaderboard on 28 December 2026. Naturalness is a computer's estimate from 1 to 5, not a listener's rating. Among the 57 entries that day, no other voice with fewer than 2 % word errors had a file this small.
+
 ## The four extra voices
 
 150 new sentences each, next to Kokoro-82M, the model that taught them. The words were checked with Whisper base, a smaller recogniser, so these word numbers cannot be compared with the table above.

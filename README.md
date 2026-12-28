@@ -1,42 +1,20 @@
 # SVARANVA-1: tiny offline text-to-speech (TTS) in 2.59 MB
 
-<a href="docs/media/launch.mp4"><img src="docs/media/svaranva-1-tiny-text-to-speech.png" alt="SVARANVA-1 poster with a red feather: a 2.59 MB open-source text-to-speech model with 5 English voices, no internet and no graphics card needed" width="100%"></a>
+SVARANVA-1 is an open-source text-to-speech model that turns English text into natural speech on an ordinary CPU.
+
+<a href="https://huggingface.co/Abhitodan/svaranva-1-voice/resolve/main/assets/launch.mp4"><img src="docs/media/launch.gif" width="100%" alt="Film about SVARANVA-1, a 2.59 MB offline text-to-speech model: its size next to other models, how it reads times and prices, and its American and Indian English voices"></a>
 
 <p align="center">
-<a href="docs/media/launch.mp4"><b>▶ Watch the film</b></a> ·
-<a href="#listen-to-the-five-voices">Voices</a> ·
+<a href="https://huggingface.co/Abhitodan/svaranva-1-voice/resolve/main/assets/launch.mp4"><b>▶ Play with sound</b></a> (28 seconds) ·
 <a href="#quick-start-text-to-speech-in-python">Quick start</a> ·
-<a href="#how-does-text-to-speech-fit-into-259-mb">How it works</a> ·
+<a href="#how-does-it-work">How it works</a> ·
 <a href="#benchmark-small-tts-models-compared">Benchmark</a> ·
-<a href="https://huggingface.co/Abhitodan/svaranva-1-voice">Hugging Face</a>
+<a href="https://huggingface.co/Abhitodan/svaranva-1-voice#listen-to-the-five-voices">More samples</a>
 </p>
 
-SVARANVA-1 is an open-source text-to-speech model that turns English text into natural speech. It runs on an ordinary CPU, works offline and needs no graphics card. The main voice is 2.59 MB, about the size of one phone photo.
-
-- **Tiny:** 126 times smaller than Kokoro-82M (327 MB)
 - **Fast:** one hour of speech in about 90 seconds, on one Colab CPU core
-- **Private:** your text stays on your computer
 - **Clear:** 1.19 % word error rate, the share of words a computer mishears
-- **Free:** Apache-2.0, commercial use allowed
-
-<img src="docs/media/offline-cpu-text-to-speech-features.png" width="100%" alt="SVARANVA-1 features: five English voices, fast on a CPU, private because it works offline, no graphics card needed">
-
-## Watch the demo
-
-<a href="docs/media/launch.mp4"><img src="docs/media/launch.gif" width="800" alt="Demo of SVARANVA-1 text-to-speech: file size, reading times and prices, and four English voices"></a>
-
-Click the picture to watch it with sound. SVARANVA-1 speaks every word.
-
-## Listen to the five voices
-
-<a href="docs/media/voice_svaranva.mp4"><img src="docs/media/voice_svaranva.png" width="720" alt="Play the main text-to-speech voice, an American woman"></a><br>
-<a href="docs/media/voice_american_woman.mp4"><img src="docs/media/voice_american_woman.png" width="720" alt="Play the American English female voice"></a><br>
-<a href="docs/media/voice_american_man.mp4"><img src="docs/media/voice_american_man.png" width="720" alt="Play the American English male voice"></a><br>
-<a href="docs/media/voice_indian_woman.mp4"><img src="docs/media/voice_indian_woman.png" width="720" alt="Play the Indian English female voice"></a><br>
-<a href="docs/media/voice_indian_man.mp4"><img src="docs/media/voice_indian_man.png" width="720" alt="Play the Indian English male voice"></a><br>
-<a href="docs/media/voice_numbers.mp4"><img src="docs/media/voice_numbers.png" width="720" alt="Play a sentence with a time, a price and a percentage"></a>
-
-The last one reads: *"The train leaves at 14:30 from platform 3B. A ticket costs $4.50, and 25% of the seats are still free."*
+- **Private:** your text stays on your computer
 
 ## Quick start: text-to-speech in Python
 
@@ -81,39 +59,21 @@ for piece in voice.stream("A longer text."):    # play each piece while the next
 
 </details>
 
-## How does text-to-speech fit into 2.59 MB?
+## How does it work?
 
 <img src="docs/media/how-text-to-speech-works.png" width="860" alt="Diagram of the text-to-speech pipeline: text, reader, melody, voice colour and sound">
 
-A voice is a buzz from the vocal cords, some breath, and a mouth that shapes both. SVARANVA-1 calculates the buzz and the breath with plain maths. Its neural network only learns the melody and the shapes, so it can be small.
+It learned to speak from a bigger model, Kokoro-82M (knowledge distillation), and most of its weights take only 2 bits instead of 32 (quantization).
 
-**It learned from a bigger model.** Kokoro-82M read 6,368 sentences, and our small model practised until it sounded nearly the same. This is called knowledge distillation.
-
-<img src="docs/media/how-the-model-learned.png" width="860" alt="Diagram of knowledge distillation: a small text-to-speech model learns from a bigger teacher in five steps">
-
-**Its weights are stored in very few bits.** A model is a long list of numbers, which normally take 32 bits each. Most of ours take 2, and the model learned to speak well with them.
-
-<img src="docs/media/model-size-2-bit-weights.png" width="860" alt="Chart: the text-to-speech model shrinks from 31.25 MB to 2.59 MB with 2-bit weights">
-
-**[Read the full story of how it was built →](ARCHITECTURE.md)** Design, algorithms, training, and what did not work.
+**[Read how it was built →](ARCHITECTURE.md)** Design, algorithms, training, and what did not work.
 
 ## Benchmark: small TTS models compared
 
-<img src="docs/media/tts-benchmark-size-word-errors.png" width="860" alt="Chart comparing small text-to-speech models by file size and word error rate: SVARANVA-1 is the smallest at 2.59 MB with 1.19 percent">
+<img src="docs/media/tts-benchmark-size-word-errors.png" width="860" alt="Chart comparing small text-to-speech models by file size and word error rate: SVARANVA-1 has 2.59 MB and 1.19 percent, next to Paradee 8M, micro-voca, tiny-voca, NeuTTS mini, Phonon 31M and Kokoro-82M">
 
-Among the 57 entries of the [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard) on 28 December 2026, no other voice with fewer than 2 % word errors has a file this small.
+We measured SVARANVA-1 ourselves with the sentences and method of the [Open TTS Leaderboard](https://huggingface.co/spaces/hf-audio/open_tts_leaderboard). It is not an official entry. The other numbers are the published ones.
 
-| Model | File size | Word error rate ↓ | Naturalness ↑ |
-|---|---:|---:|---:|
-| **SVARANVA-1** | **2.59 MB** | 1.19 % | 4.50 |
-| Paradee 8M, our starting point | 8 MB | 1.93 % | 4.38 |
-| micro-voca | 12 MB | 1.11 % | 4.53 |
-| tiny-voca | 21 MB | 1.10 % | **4.55** |
-| NeuTTS mini | 79 MB | **1.07 %** | 4.40 |
-| Phonon 31M | 103 MB | 1.66 % | 4.45 |
-| Kokoro-82M | 327 MB | 1.84 % | 4.51 |
-
-We measured SVARANVA-1 ourselves with the leaderboard's sentences and method. It is not an official entry. The other numbers are the published ones. Naturalness is a computer's estimate from 1 to 5, not a listener's rating. [All results and the method](BENCHMARK.md).
+**[See all results and the method →](BENCHMARK.md)**
 
 ## What can I build with it?
 
@@ -124,21 +84,13 @@ We measured SVARANVA-1 ourselves with the leaderboard's sentences and method. It
 
 ## Questions and answers
 
-**Does it work offline?** Yes. After the installation it needs no internet.
-
-**Do I need a GPU?** No. It runs on the CPU with ONNX Runtime.
-
-**Can I use it in a commercial product?** Yes. The Apache-2.0 licence allows it. Keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) files with it.
-
 **How big is the whole download?** The main voice is 2.59 MB, its dictionaries 2.35 MB, and the four extra voices 2.92 MB together. The Python packages it needs are extra.
-
-**Which languages does it speak?** English, with American and Indian voices.
 
 **Can it laugh, cry or whisper?** Not yet. The styles change pace, pitch and melody. Rare names can also be mispronounced; you can write the pronunciation yourself.
 
-**Is it a smaller alternative to Kokoro?** For English, yes. It learned from Kokoro, is 126 times smaller, and gets nearly the same automated naturalness score (4.50 and 4.51).
+**Is it a smaller alternative to Kokoro?** For English, yes. It gets nearly the same automated naturalness score (4.50 and 4.51).
 
-<img src="docs/media/svaranva-pattern.png" width="100%" alt="SVARANVA brand pattern of feathers and sound waves">
+**Can I use it in a commercial product?** Yes. Keep the [LICENSE](LICENSE) and [NOTICE](NOTICE) files with it.
 
 ## Credits and licence
 
