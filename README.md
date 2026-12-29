@@ -21,24 +21,42 @@ SVARANVA-1 is an open-source text-to-speech (TTS) model that turns English text 
 https://github.com/user-attachments/assets/6aded613-fc86-49ca-a9d7-81d784eccd4b
 
 <p align="center">
-<a href="#windows-app-zero-setup">Windows app</a> ·
-<a href="#quick-start-python">Python quick start</a> ·
+<a href="#free-windows-app-just-download-and-run">Free Windows app</a> ·
 <a href="#inline-tags-and-enhance-text">Enhance &amp; tags</a> ·
+<a href="#quick-start-python">Python quick start</a> ·
 <a href="#architecture">Architecture</a> ·
 <a href="#benchmark">Benchmark</a> ·
 <a href="https://huggingface.co/Abhitodan/svaranva-1-voice#listen-to-the-five-voices">Voice samples</a>
 </p>
 
-## Windows app (zero setup)
+## Free Windows app (just download and run)
 
-Download **[Svaranva.exe](https://github.com/Abhitodan/svaranva-tts/releases/latest/download/Svaranva.exe)** (`18.3 MB`, Windows 10/11 x64) and double-click. No Python, no installer, no internet and no external model folders — all 5 voices, dictionaries, number reader and ONNX Runtime are embedded inside the single executable.
+**You do not need an LLM, Python, a graphics card, an account, or any setup.** Just download one free file, double-click it, write what you want to hear, and save your audio.
+
+<p align="center">
+<a href="https://github.com/Abhitodan/svaranva-tts/releases/latest/download/Svaranva.exe"><img src="https://img.shields.io/badge/Download_Svaranva.exe-18.3_MB_·_Free_for_Windows_10%2F11-E32135?style=for-the-badge" alt="Download Svaranva.exe (18.3 MB, Free)"></a>
+&nbsp;
+<a href="https://github.com/Abhitodan/svaranva-tts/releases/download/v0.1.0/svaranva-app-showcase-1080p.mp4"><img src="https://img.shields.io/badge/Watch_1080p_App_Demo-With_Real_5--Voice_Audio-111113?style=for-the-badge" alt="Watch 1080p App Demo with Sound"></a>
+</p>
+
+<a href="https://github.com/Abhitodan/svaranva-tts/releases/download/v0.1.0/svaranva-app-showcase-1080p.mp4"><img src="docs/media/windows-app-demo.gif" width="860" alt="Animated overview of the SVARANVA Windows app: Enhance Text, inline whisper and stress tags, 4-voice Dialogue Script mode, live waveform Read-Along, and Dark Mode"></a>
+
+<sub>Click the preview above to watch the full 1080p showcase film with real 5-voice audio (every voice in the film is generated offline by <code>Svaranva.exe</code> itself).</sub>
+
+### Application overview
+
+- **Download and double-click — nothing to install:** all 5 voices, dictionaries, number reader and ONNX Runtime are baked inside the single `18.3 MB` `Svaranva.exe`. No LLM download, no API key, no subscription, no internet.
+- **5 built-in voices on your CPU:** Svaranva (main), Clara (US woman), Daniel (US man), Kavya (Indian woman) and Arjun (Indian man) — **126×–165× real time** (`~55 ms` for a 7.5-second sentence).
+- **Multi-voice Dialogue Script mode:** write a back-and-forth conversation, assign a different voice, style and pause to every line, and render the whole dialogue into one audio track.
+- **One-click Enhance Text & inline tags:** automatically cleans Markdown/chat text and adds editable delivery tags (`[lively]`, `[calm]`, `[whisper]`, `[firm]`, `((stress))`, `[pause:0.4]`).
+- **Interactive waveform, Read-Along & export:** scrub the waveform, click any word to jump playback, toggle **Light / Dark mode** (`#FFFFFF` / `#E32135` / `#111113`), and save **24 kHz studio WAV** or word-synced **SRT subtitles**.
+
+<details>
+<summary><strong>Static full-resolution app screenshot</strong></summary>
 
 <img src="docs/media/windows-app.png" width="860" alt="SVARANVA standalone Rust Windows app showing the five embedded voices, Enhance Text, inline performance tags, interactive waveform, and acoustic controls">
 
-- **5 embedded voices in RAM:** Svaranva (main), Clara (US woman), Daniel (US man), Kavya (Indian woman) and Arjun (Indian man) — **126×–165× real time** on a laptop CPU (`~55 ms` for a 7.5-second sentence).
-- **Manuscript & 2-voice Dialogue Script modes:** write prose or mix multiple voices with custom pauses into one continuous recording.
-- **Interactive waveform & Read-Along:** scrub anywhere on the real waveform, click any word to seek, and export **24 kHz studio WAV** or word-synced **SRT captions**.
-- **Light & dark themes** (`#FFFFFF` / `#E32135` / `#111113`), plus native Windows Open/Save dialogs and `.svaranva.json` project files.
+</details>
 
 ### Inline tags and Enhance Text
 

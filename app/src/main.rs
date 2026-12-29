@@ -481,11 +481,29 @@ fn make_window_icon() -> Option<Icon> {
     Icon::from_rgba(rgba, w, h).ok()
 }
 
+fn run_render_json(in_path: &str, out_prefix: &str) -> Result<()> {
+    let raw = fs::read(in_path)?;
+    let req: SynthRequest = serde_json::from_slice(&raw)?;
+    let mut eng = StudioEngine::init()?;
+    let res = eng.synthesize(&req)?;
+    let take = eng.get_take(res.take_id).expect("stored take");
+    let wav_path = format!("{out_prefix}.wav");
+    let json_path = format!("{out_prefix}.json");
+    fs::write(&wav_path, &take.wav)?;
+    fs::write(&json_path, serde_json::to_vec_pretty(&res)?)?;
+    Ok(())
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = env::args().collect();
     if let Some(pos) = args.iter().position(|a| a == "--self-test") {
         let out = args.get(pos + 1).cloned();
         return run_self_test(out);
+    }
+    if let Some(pos) = args.iter().position(|a| a == "--render-json") {
+        if let (Some(inp), Some(out)) = (args.get(pos + 1), args.get(pos + 2)) {
+            return run_render_json(inp, out);
+        }
     }
 
     let worker = Arc::new(Mutex::new(spawn_worker()));
