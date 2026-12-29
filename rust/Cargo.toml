@@ -1,0 +1,22 @@
+[package]
+name = "svaranva"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.92"
+license = "Apache-2.0"
+description = "Speaks with an exported SVARANVA voice on a CPU. Needs neither Python nor a network."
+
+[dependencies]
+anyhow = "1"
+fancy-regex = { version = "0.22", default-features = false, features = ["std", "unicode"] }
+flate2 = "1"
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["load-dynamic", "api-17"] }
+realfft = "3"
+rtrb = "0.4"
+serde_json = "1"
+sha2 = "0.11"
+unicode-normalization = "0.1"
+
+[profile.release]
+lto = "thin"
+strip = true

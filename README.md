@@ -4,8 +4,9 @@
 
 <p align="center">
 <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache_2.0-E32135" alt="Licence: Apache 2.0"></a>
+<a href="https://github.com/Abhitodan/svaranva-tts/releases/latest"><img src="https://img.shields.io/badge/Windows_App-18.3_MB_Single_EXE-E32135" alt="Download Windows App"></a>
+<img src="https://img.shields.io/badge/Rust-Native_App-111113" alt="Pure Rust Windows App">
 <img src="https://img.shields.io/badge/Python-3.10_to_3.12-111113" alt="Python 3.10 to 3.12">
-<img src="https://img.shields.io/badge/Runtime-ONNX-111113" alt="Runs with ONNX Runtime">
 <a href="https://huggingface.co/Abhitodan/svaranva-1-voice"><img src="https://img.shields.io/badge/Hugging_Face-Model-111113" alt="Model on Hugging Face"></a>
 </p>
 
@@ -13,20 +14,61 @@ SVARANVA-1 is an open-source text-to-speech (TTS) model that turns English text 
 
 | Model size | Word error rate | Speed | English voices |
 |:---:|:---:|:---:|:---:|
-| **2.59 MB** | **1.19 %** | **about 40× real time** | **5** |
+| **2.59 MB** | **1.19 %** | **40×–140× real time** | **5** |
 
-*One hour of speech takes about 90 seconds on one Colab CPU core.*
+*One hour of speech takes about 90 seconds on one Colab CPU core, and under 30 seconds in the native Rust app on a laptop CPU.*
 
 https://github.com/user-attachments/assets/6aded613-fc86-49ca-a9d7-81d784eccd4b
 
 <p align="center">
-<a href="#quick-start">Quick start</a> ·
+<a href="#windows-app-zero-setup">Windows app</a> ·
+<a href="#quick-start-python">Python quick start</a> ·
+<a href="#inline-tags-and-enhance-text">Enhance &amp; tags</a> ·
 <a href="#architecture">Architecture</a> ·
 <a href="#benchmark">Benchmark</a> ·
 <a href="https://huggingface.co/Abhitodan/svaranva-1-voice#listen-to-the-five-voices">Voice samples</a>
 </p>
 
-## Quick start
+## Windows app (zero setup)
+
+Download **[Svaranva.exe](https://github.com/Abhitodan/svaranva-tts/releases/latest/download/Svaranva.exe)** (`18.3 MB`, Windows 10/11 x64) and double-click. No Python, no installer, no internet and no external model folders — all 5 voices, dictionaries, number reader and ONNX Runtime are embedded inside the single executable.
+
+<img src="docs/media/windows-app.png" width="860" alt="SVARANVA standalone Rust Windows app showing the five embedded voices, Enhance Text, inline performance tags, interactive waveform, and acoustic controls">
+
+- **5 embedded voices in RAM:** Svaranva (main), Clara (US woman), Daniel (US man), Kavya (Indian woman) and Arjun (Indian man) — **126×–165× real time** on a laptop CPU (`~55 ms` for a 7.5-second sentence).
+- **Manuscript & 2-voice Dialogue Script modes:** write prose or mix multiple voices with custom pauses into one continuous recording.
+- **Interactive waveform & Read-Along:** scrub anywhere on the real waveform, click any word to seek, and export **24 kHz studio WAV** or word-synced **SRT captions**.
+- **Light & dark themes** (`#FFFFFF` / `#E32135` / `#111113`), plus native Windows Open/Save dialogs and `.svaranva.json` project files.
+
+### Inline tags and Enhance Text
+
+Click **Enhance Text** inside the app to clean Markdown/chat formatting and automatically insert editable performance directions, or insert any tag inline:
+
+| Tag | Effect (physical source-filter & prosody shaping) |
+|---|---|
+| `[lively]`, `[calm]`, `[slow]`, `[brisk]`, `[normal]` | Shifts speaking pace, pitch melody and energy mid-script |
+| `[whisper]` | Suppresses vocal-cord harmonics and lifts filtered breath for a real breathy whisper |
+| `[warm]`, `[firm]`, `[sad]`, `[fearful]` | Reshapes harmonic slope, breathiness and subtle `5.8 Hz` vocal tremor |
+| `((word))` / `(((word)))` | Stresses a specific word (`+2.6` to `+3.8` semitones, `+3` to `+4.2 dB`) |
+| `[pause:0.4]` | Inserts an exact silence between phrases (`0.05` to `4.0 s`) |
+| `[Svaranva](/svɑɹˈɑnvə/)` | Overrides pronunciation with exact IPA |
+
+*Honest note:* non-speech vocalizations (`[laugh]`, `[sigh]`, `[gasp]`, `[sob]`) cannot be synthesized by this duration-aligned `2.59 MB` model yet; the app never reads them aloud as literal words, replacing them with a brief pause and noting it in the status bar.
+
+<details>
+<summary><strong>Build the Rust Windows app from source</strong></summary>
+
+Requires Rust 1.92+ and `onnxruntime.dll` (set `SVARANVA_ONNXRUNTIME` or place `onnxruntime.dll` in the repository root):
+
+```bash
+cargo build --release --manifest-path app/Cargo.toml
+```
+
+The single portable executable is written to `app/target/release/Svaranva.exe`.
+
+</details>
+
+## Quick start (Python)
 
 You need Python 3.10, 3.11 or 3.12. You do not need PyTorch.
 
@@ -100,11 +142,11 @@ We measured SVARANVA-1 ourselves with the sentences and method of the [Open TTS 
 
 ## What can I build with it?
 
-- Offline voice assistants
+- Offline desktop voice tools and script narration (`Svaranva.exe`)
+- Offline voice assistants and air-gapped enterprise workflows
 - Screen readers and accessible apps
-- E-book and article readers
-- Learning tools and games
-- Small and edge devices, where every megabyte counts
+- E-book, article and documentation readers
+- Learning tools, games (with word-level timings) and edge devices
 
 ## Questions and answers
 
@@ -116,16 +158,15 @@ We measured SVARANVA-1 ourselves with the sentences and method of the [Open TTS 
 | Main voice | 2.59 MB |
 | Dictionaries | 2.35 MB |
 | Four extra voices | 2.92 MB |
-| **Together** | **7.86 MB** |
-
-The Python packages it needs are extra.
+| **Models + dictionaries together** | **7.86 MB** |
+| **Standalone Windows app (`Svaranva.exe`, includes ONNX Runtime)** | **18.3 MB** |
 
 </details>
 
 <details>
 <summary><strong>Can it laugh, cry or whisper?</strong></summary>
 
-Not yet. The styles change pace, pitch, melody and loudness. Rare names can also be mispronounced; you can write the pronunciation yourself.
+It can **whisper** (`[whisper]`), stress individual words (`((word))`), insert exact pauses (`[pause:0.4]`), and shift delivery (`[calm]`, `[lively]`, `[slow]`, `[warm]`, `[firm]`, `[sad]`) in the Rust app by physically shaping the source-filter harmonics and breath channel. True non-speech sounds such as laughter, crying, or gasps are not supported yet on this `2.59 MB` model. Rare names can be overridden directly with `[Name](/ipa/)`.
 
 </details>
 
@@ -152,6 +193,7 @@ Yes, under the Apache-2.0 licence. Keep the [LICENSE](LICENSE) and [NOTICE](NOTI
 | [misaki](https://github.com/hexgrad/misaki) | How words are pronounced |
 | [dizione](https://github.com/n4ze3m/dizione) | Rules for reading numbers |
 | CMU Pronouncing Dictionary | More pronunciations |
+| [ort](https://github.com/pykeio/ort), [tao](https://github.com/tauri-apps/tao), [wry](https://github.com/tauri-apps/wry), [rfd](https://github.com/PolyMeilex/rfd) | Native Rust runtime & Windows desktop app (Apache-2.0 / MIT) |
 
 Every source is listed in [NOTICE](NOTICE). SVARANVA-1 is free under the [Apache-2.0 licence](LICENSE).
 

@@ -1,0 +1,1760 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SVARANVA — Small model. Mighty voice.</title>
+<style>
+  /* Official SVARANVA Brand Identity Palette: #FFFFFF / #E32135 / #111113 */
+  :root {
+    --bg: #FFFFFF;
+    --surface: #F7F7F8;
+    --well: #EFEFF1;
+    --line: #E5E5E8;
+    --line-strong: #CECED4;
+    --ink: #111113;
+    --ink-soft: #44444A;
+    --muted: #73737B;
+    --red: #E32135;
+    --red-hover: #C6192B;
+    --red-tint: rgba(227, 33, 53, 0.09);
+    --inv-bg: #111113;
+    --inv-ink: #FFFFFF;
+    --wave-idle: #D4D4DA;
+    --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+
+  [data-theme="dark"] {
+    --bg: #111113;
+    --surface: #18181B;
+    --well: #222226;
+    --line: #2A2A30;
+    --line-strong: #3E3E47;
+    --ink: #FFFFFF;
+    --ink-soft: #C8C8D0;
+    --muted: #8E8E99;
+    --red: #E32135;
+    --red-hover: #F23549;
+    --red-tint: rgba(227, 33, 53, 0.18);
+    --inv-bg: #FFFFFF;
+    --inv-ink: #111113;
+    --wave-idle: #383842;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font);
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  button, input, select, textarea {
+    font-family: var(--font);
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  .shell {
+    display: grid;
+    grid-template-rows: 52px 88px 1fr 30px;
+    height: 100vh;
+    background: var(--bg);
+  }
+
+  /* ── Top Bar ─────────────────────────────────────────────────────── */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--line);
+    gap: 12px;
+  }
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+  .brand-lockup {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .brand-emblem {
+    width: 30px;
+    height: 30px;
+    flex-shrink: 0;
+  }
+  .brand-wordmark {
+    height: 17px;
+    display: block;
+  }
+  .v-sep {
+    width: 1px;
+    height: 20px;
+    background: var(--line);
+  }
+  .mode-tabs {
+    display: inline-flex;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .mode-tab {
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    cursor: pointer;
+    transition: background 100ms ease, color 100ms ease;
+  }
+  .mode-tab.active {
+    background: var(--inv-bg);
+    color: var(--inv-ink);
+  }
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .led {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--line-strong);
+  }
+  .led.ready { background: var(--ink); }
+  .led.busy { background: var(--red); }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .btn {
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 100ms ease, border-color 100ms ease, color 100ms ease;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--surface);
+    border-color: var(--ink);
+  }
+  .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn.export-wav {
+    border-color: var(--inv-bg);
+    background: var(--inv-bg);
+    color: var(--inv-ink);
+  }
+  .btn.export-wav:hover:not(:disabled) {
+    background: var(--red);
+    border-color: var(--red);
+    color: #FFFFFF;
+  }
+  .theme-btn {
+    width: 30px;
+    height: 29px;
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  .theme-btn:hover { border-color: var(--ink); background: var(--surface); }
+
+  /* ── Waveform Tape Deck (Signature Brand Red Play + Pill Wave) ───── */
+  .tape-deck {
+    display: grid;
+    grid-template-columns: 236px 1fr 188px;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .transport {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+  .play-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 0;
+    background: var(--red);
+    color: #FFFFFF;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 100ms ease, transform 80ms ease;
+  }
+  .play-btn:hover:not(:disabled) { background: var(--red-hover); }
+  .play-btn:active:not(:disabled) { transform: scale(0.96); }
+  .play-btn:disabled {
+    background: var(--well);
+    color: var(--muted);
+    border: 1px solid var(--line-strong);
+    cursor: not-allowed;
+  }
+
+  .sq-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    background: var(--bg);
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .sq-btn:hover:not(:disabled) { border-color: var(--ink); }
+  .sq-btn.active { border-color: var(--red); color: var(--red); background: var(--red-tint); }
+  .sq-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+  .timecode {
+    font-size: 12.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+  .timecode .sub {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .scope-wrap {
+    position: relative;
+    height: 64px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: crosshair;
+    overflow: hidden;
+  }
+  canvas#scope {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .scope-empty {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .telemetry {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+  }
+  .metric-row {
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 10px;
+    white-space: nowrap;
+  }
+  .metric-row .hi { color: var(--red); font-weight: 700; }
+
+  /* ── Main Desk ───────────────────────────────────────────────────── */
+  .desk {
+    display: grid;
+    grid-template-columns: 1fr 312px;
+    min-height: 0;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border-right: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .stage-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .tag-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 20px;
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tag-pills {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .tag-pill {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    cursor: pointer;
+    transition: border-color 100ms ease, color 100ms ease, background 100ms ease;
+  }
+  .tag-pill:hover { border-color: var(--red); color: var(--red); }
+  .enhance-btn {
+    border: 1px solid var(--inv-bg);
+    border-radius: 6px;
+    background: var(--inv-bg);
+    color: var(--inv-ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 100ms ease, border-color 100ms ease;
+  }
+  .enhance-btn:hover { background: var(--red); border-color: var(--red); color: #FFFFFF; }
+  .enhance-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); display: inline-block; }
+  .enhance-btn:hover .enhance-dot { background: #FFFFFF; }
+  .sample-chips {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .chip-label {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 10px;
+    cursor: pointer;
+    transition: border-color 100ms ease, color 100ms ease, background 100ms ease;
+  }
+  .chip:hover { border-color: var(--ink); color: var(--ink); background: var(--bg); }
+
+  .manuscript-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 24px 32px 20px;
+    background: var(--bg);
+  }
+  textarea#editor {
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    max-width: 72ch;
+    margin: 0 auto;
+    display: block;
+    border: 0;
+    outline: none;
+    resize: none;
+    background: transparent;
+    color: var(--ink);
+    font-size: 16.5px;
+    font-weight: 400;
+    line-height: 1.68;
+    user-select: text;
+  }
+  textarea#editor::placeholder { color: var(--muted); }
+
+  .readalong {
+    max-width: 72ch;
+    margin: 0 auto;
+    font-size: 16.5px;
+    font-weight: 400;
+    line-height: 1.8;
+    color: var(--ink);
+    user-select: text;
+    display: none;
+  }
+  .readalong .w {
+    display: inline-block;
+    padding: 0 3px;
+    margin: 0 1px;
+    border-radius: 4px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: background 60ms linear, border-color 60ms linear;
+  }
+  .readalong .w:hover { background: var(--well); }
+  .readalong .w.spoken { color: var(--muted); }
+  .readalong .w.now {
+    color: var(--ink);
+    font-weight: 600;
+    background: var(--red-tint);
+    border-bottom-color: var(--red);
+  }
+
+  /* ── Dialogue Script View ────────────────────────────────────────── */
+  .dialogue-wrap {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 20px;
+    display: none;
+    flex-direction: column;
+    gap: 10px;
+    background: var(--surface);
+  }
+  .cue-card {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    gap: 12px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--ink);
+    border-radius: 9px;
+  }
+  .cue-card:focus-within { border-left-color: var(--red); }
+  .cue-num {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+  .cue-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .cue-head select, .cue-head input[type="number"] {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 3px 8px;
+  }
+  .cue-head input[type="number"] {
+    width: 58px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cue-spacer { flex: 1; }
+  .cue-del {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 3px 9px;
+    cursor: pointer;
+  }
+  .cue-del:hover { color: var(--red); border-color: var(--red); }
+  .cue-text {
+    width: 100%;
+    min-height: 50px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.55;
+    padding: 8px 10px;
+    resize: vertical;
+    outline: none;
+    user-select: text;
+  }
+  .cue-text:focus { border-color: var(--ink); background: var(--bg); }
+
+  /* ── Bottom Ledger ───────────────────────────────────────────────── */
+  .ledger {
+    border-top: 1px solid var(--line);
+    background: var(--surface);
+    padding: 7px 20px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 34px;
+  }
+  .ledger-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .guess-btn {
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 2px 8px;
+    cursor: pointer;
+  }
+  .guess-btn:hover { border-color: var(--red); color: var(--red); }
+  .ledger-meta {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* ── Right Control Console (Zero-Scroll Compact Fit) ─────────────── */
+  .console {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--surface);
+  }
+  .console-scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 12px 15px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .sec-title {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 6px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .sec-title button {
+    border: 0;
+    background: none;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  .sec-title button:hover { color: var(--red); }
+
+  .voice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+  }
+  .voice-btn {
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--bg);
+    padding: 6px 9px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    transition: border-color 100ms ease;
+  }
+  .voice-btn:first-child { grid-column: 1 / -1; }
+  .voice-btn:hover { border-color: var(--ink); }
+  .voice-btn.active {
+    border-color: var(--ink);
+    box-shadow: inset 3px 0 0 var(--red);
+  }
+  .voice-name {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .voice-tag {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .voice-btn.active .voice-tag { color: var(--red); }
+  .voice-desc {
+    font-size: 10.5px;
+    color: var(--muted);
+  }
+
+  .style-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border: 1px solid var(--line-strong);
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .style-btn {
+    border: 0;
+    border-right: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 5px 2px;
+    cursor: pointer;
+  }
+  .style-btn:last-child { border-right: 0; }
+  .style-btn:hover:not(.active) { background: var(--surface); color: var(--ink); }
+  .style-btn.active {
+    background: var(--inv-bg);
+    color: var(--inv-ink);
+  }
+
+  .fader-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .fader-row {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .fader-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .fader-val {
+    font-size: 11.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  input[type="range"].fader {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 14px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+  }
+  input[type="range"].fader::-webkit-slider-runnable-track {
+    height: 2px;
+    background: var(--line-strong);
+    border-radius: 2px;
+  }
+  input[type="range"].fader::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 11px;
+    height: 11px;
+    margin-top: -4.5px;
+    background: var(--ink);
+    border: 2px solid var(--bg);
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px var(--ink);
+  }
+  input[type="range"].fader:hover::-webkit-slider-thumb {
+    background: var(--red);
+    box-shadow: 0 0 0 1px var(--red);
+  }
+
+  .opt-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .seg-mini {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .seg-mini button {
+    border: 0;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    cursor: pointer;
+  }
+  .seg-mini button.active {
+    background: var(--inv-bg);
+    color: var(--inv-ink);
+  }
+
+  .console-foot {
+    padding: 10px 15px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+  .speak-btn {
+    width: 100%;
+    border: 0;
+    border-radius: 8px;
+    background: var(--red);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 100ms ease;
+  }
+  .speak-btn:hover:not(:disabled) { background: var(--red-hover); }
+  .speak-btn:disabled { opacity: 0.45; cursor: wait; }
+  .kbd {
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    border: 1px solid rgba(255,255,255,0.45);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  /* ── Bottom Status Rail (With Official Brand Pillars) ────────────── */
+  .rail {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .rail-pillars {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .pillar {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .pillar svg {
+    width: 13px;
+    height: 13px;
+    stroke: var(--ink);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .pillar .r { stroke: var(--red); }
+  .rail .err { color: var(--red); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- Top Bar with Official SVARANVA Feather-Wave Mark & SVΛRΛNVΛ Wordmark -->
+  <header class="topbar">
+    <div class="brand-group">
+      <div class="brand-lockup" title="SVARANVA — Small model. Mighty voice.">
+        <!-- Feather-Wave Brand Emblem -->
+        <svg class="brand-emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M10 42 C10 22, 27 14, 54 6 C50 24, 42 35, 22 36 C16 36, 13 39, 14 43 C15 47, 22 48, 52 46" stroke="var(--ink)" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 32 C22 19, 34 14, 50 10 C45 24, 37 32, 22 32 Z" fill="var(--red)"/>
+          <path d="M23 28 C28 22, 35 19, 43 16 C40 24, 34 28, 23 28 Z" fill="var(--bg)"/>
+          <line x1="21" y1="42" x2="21" y2="51" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="27" y1="38" x2="27" y2="55" stroke="var(--ink)" stroke-width="3.4" stroke-linecap="round"/>
+          <line x1="33" y1="40" x2="33" y2="53" stroke="var(--ink)" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="39" y1="43" x2="39" y2="50" stroke="var(--ink)" stroke-width="3.0" stroke-linecap="round"/>
+        </svg>
+        <!-- Geometric SVΛRΛNVΛ Wordmark with Red Diamond A Accents -->
+        <svg class="brand-wordmark" viewBox="0 0 140 24" fill="none" aria-label="SVARANVA">
+          <text x="0" y="19" fill="var(--ink)" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5">SV</text>
+          <!-- First stylized barless A with red diamond -->
+          <path d="M32 19 L39 4 L46 19" stroke="var(--ink)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="39,12.5 41.8,16 39,19.5 36.2,16" fill="var(--red)"/>
+          <text x="50" y="19" fill="var(--ink)" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5">R</text>
+          <!-- Second stylized barless A with red diamond -->
+          <path d="M67 19 L74 4 L81 19" stroke="var(--ink)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+          <polygon points="74,12.5 76.8,16 74,19.5 71.2,16" fill="var(--red)"/>
+          <text x="85" y="19" fill="var(--ink)" font-family="Segoe UI Variable Display, Segoe UI, sans-serif" font-size="20" font-weight="800" letter-spacing="1.5">NV</text>
+          <!-- Final stylized barless A -->
+          <path d="M122 19 L129 4 L136 19" stroke="var(--ink)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="v-sep"></div>
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="write">Manuscript</button>
+        <button class="mode-tab" data-mode="dialogue">Dialogue Script</button>
+      </div>
+      <div class="status-pill">
+        <span class="led" id="led"></span>
+        <span id="statusText">Loading embedded voices…</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="btnOpenTxt" title="Open .txt or .md (Ctrl+O)">Open Text</button>
+      <button class="btn" id="btnOpenProj">Load</button>
+      <button class="btn" id="btnSaveProj">Save</button>
+      <button class="btn" id="btnExportSrt" disabled>Export SRT</button>
+      <button class="btn export-wav" id="btnExportWav" disabled title="Save 24 kHz WAV (Ctrl+S)">Export WAV</button>
+      <button class="theme-btn" id="btnTheme" title="Toggle Light (#FFFFFF) / Dark (#111113)">
+        <svg id="iconTheme" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Waveform Tape Deck -->
+  <section class="tape-deck">
+    <div class="transport">
+      <button class="play-btn" id="btnPlay" disabled title="Play / Pause">
+        <svg id="iconPlay" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="margin-left:2px"><polygon points="3,2 14,8 3,14"/></svg>
+        <svg id="iconPause" width="15" height="15" viewBox="0 0 16 16" fill="currentColor" style="display:none"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>
+      </button>
+      <button class="sq-btn" id="btnStop" disabled title="Stop (Esc)">■</button>
+      <button class="sq-btn" id="btnLoop" title="Loop playback">↻</button>
+      <div class="timecode num">
+        <span id="tcNow">00:00.0</span> / <span id="tcDur">00:00.0</span>
+        <span class="sub">24 kHz PCM · Offline</span>
+      </div>
+    </div>
+
+    <div class="scope-wrap" id="scopeWrap" title="Click or drag to scrub">
+      <canvas id="scope"></canvas>
+      <div class="scope-empty" id="scopeEmpty">Write below and press Speak (Ctrl+Enter)</div>
+    </div>
+
+    <div class="telemetry">
+      <div class="metric-row num">
+        <span id="telRtfx" class="hi">—</span>
+        <span id="telMs">—</span>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn" id="btnReadAlong" disabled>Read-Along</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="desk">
+    <section class="stage">
+      <div class="stage-bar">
+        <div class="sample-chips" id="sampleBar">
+          <span class="chip-label">Samples</span>
+          <button class="chip" data-sample="numbers">Numbers &amp; Times</button>
+          <button class="chip" data-sample="tagged">Tagged Performance</button>
+          <button class="chip" data-sample="story">Harbour Story</button>
+          <button class="chip" data-sample="indian">Indian English</button>
+          <button class="chip" data-sample="dialogue">2-Voice Dialogue</button>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button class="enhance-btn" id="btnEnhance" title="Auto-add audible tags ([lively], [calm], [slow], ((stress)), [pause])"><span class="enhance-dot"></span>Enhance Text</button>
+          <button class="chip" id="btnAddCue" style="display:none">+ Add Line</button>
+        </div>
+      </div>
+
+      <!-- Inline Audible Tag Strip -->
+      <div class="tag-bar" id="tagBar">
+        <div class="tag-pills">
+          <span class="chip-label">Insert Tag</span>
+          <button class="tag-pill" data-tag="[lively] ">[lively]</button>
+          <button class="tag-pill" data-tag="[calm] ">[calm]</button>
+          <button class="tag-pill" data-tag="[slow] ">[slow]</button>
+          <button class="tag-pill" data-tag="[whisper] ">[whisper]</button>
+          <button class="tag-pill" data-tag="[warm] ">[warm]</button>
+          <button class="tag-pill" data-tag="[firm] ">[firm]</button>
+          <button class="tag-pill" data-tag="[sad] ">[sad]</button>
+          <button class="tag-pill" data-tag="[normal] ">[normal]</button>
+          <button class="tag-pill" data-tag="[pause:0.4] ">[pause:0.4]</button>
+          <button class="tag-pill" data-wrap="stress">((stress))</button>
+          <button class="tag-pill" id="btnIpaHelp" title="Custom IPA pronunciation">[word](/ipa/)</button>
+        </div>
+      </div>
+
+      <!-- Write / Read-Along Surface -->
+      <div class="manuscript-wrap" id="writeView">
+        <textarea id="editor" spellcheck="true" placeholder="Write or paste any English script here. Times like 14:30, prices like $4.50, dates, units, and names are spoken naturally. Use [Svaranva](/svɑɹˈɑnvə/) for custom pronunciations.">The train leaves at 14:30 from platform 3B. A ticket costs $4.50, and 25% of the seats are still free.
+
+Just before dawn, the harbour fog lifts quietly from the cold granite pier, and the water turns silver.</textarea>
+        <div class="readalong" id="readalong"></div>
+      </div>
+
+      <!-- Multi-Speaker Dialogue Script Surface -->
+      <div class="dialogue-wrap" id="dialogueView"></div>
+
+      <!-- Bottom Reading / Guessed-Words Ledger -->
+      <div class="ledger">
+        <div class="ledger-left" id="ledgerLeft">
+          <span style="color:var(--muted)">Small model. Mighty voice. · 2.59 MB main + 4 extra voices embedded</span>
+        </div>
+        <div class="ledger-meta num" id="ledgerMeta">0 words</div>
+      </div>
+    </section>
+
+    <!-- Right Acoustic Console -->
+    <aside class="console">
+      <div class="console-scroll">
+        <div>
+          <div class="sec-title"><span>Voice</span><span class="num">5 embedded</span></div>
+          <div class="voice-grid" id="voiceGrid"></div>
+        </div>
+
+        <div>
+          <div class="sec-title"><span>Style</span></div>
+          <div class="style-row" id="styleRow">
+            <button class="style-btn active" data-style="natural">Natural</button>
+            <button class="style-btn" data-style="normal">Neutral</button>
+            <button class="style-btn" data-style="calm">Calm</button>
+            <button class="style-btn" data-style="lively">Lively</button>
+            <button class="style-btn" data-style="brisk">Brisk</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-title">
+            <span>Controls</span>
+            <button id="btnResetControls" title="Reset sliders to Natural">Reset</button>
+          </div>
+          <div class="fader-list">
+            <div class="fader-row">
+              <div class="fader-head"><span>Speed</span><span class="fader-val num" id="vSpeed">1.00×</span></div>
+              <input class="fader" type="range" id="sSpeed" min="0.65" max="1.45" step="0.05" value="1.00">
+            </div>
+            <div class="fader-row">
+              <div class="fader-head"><span>Pace (Rate)</span><span class="fader-val num" id="vRate">-0.35</span></div>
+              <input class="fader" type="range" id="sRate" min="-1" max="1" step="0.05" value="-0.35">
+            </div>
+            <div class="fader-row">
+              <div class="fader-head"><span>Pitch</span><span class="fader-val num" id="vPitch">0.00</span></div>
+              <input class="fader" type="range" id="sPitch" min="-1" max="1" step="0.05" value="0">
+            </div>
+            <div class="fader-row">
+              <div class="fader-head"><span>Melody Range</span><span class="fader-val num" id="vRange">0.00</span></div>
+              <input class="fader" type="range" id="sRange" min="-1" max="1" step="0.05" value="0">
+            </div>
+            <div class="fader-row">
+              <div class="fader-head"><span>Energy</span><span class="fader-val num" id="vEnergy">0.00</span></div>
+              <input class="fader" type="range" id="sEnergy" min="-1" max="1" step="0.05" value="0">
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="sec-title"><span>Reading</span></div>
+          <div class="opt-row">
+            <span>Dates (09/10)</span>
+            <div class="seg-mini">
+              <button id="dfDay" class="active">DD/MM</button>
+              <button id="dfMonth">MM/DD</button>
+            </div>
+          </div>
+          <div class="opt-row" style="margin-top:6px;">
+            <label for="chkAutoPlay" style="cursor:pointer;">Auto-play after speak</label>
+            <input type="checkbox" id="chkAutoPlay" checked style="accent-color:var(--red); cursor:pointer;">
+          </div>
+        </div>
+      </div>
+
+      <div class="console-foot">
+        <button class="speak-btn" id="btnSpeak" disabled>
+          <span id="speakLabel">Speak</span>
+          <span class="kbd">Ctrl+Enter</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Status Rail with Brand Icon System (Voice · Speed · Privacy · CPU) -->
+  <footer class="rail">
+    <span id="railLeft">2.59 MB · Offline · CPU-only · Apache-2.0</span>
+    <div class="rail-pillars">
+      <span class="pillar">
+        <svg viewBox="0 0 24 24"><line x1="6" y1="9" x2="6" y2="15"/><line x1="10" y1="5" x2="10" y2="19" class="r"/><line x1="14" y1="7" x2="14" y2="17"/><line x1="18" y1="10" x2="18" y2="14"/></svg>
+        Voice
+      </span>
+      <span class="pillar">
+        <svg viewBox="0 0 24 24"><path d="M4 17a8 8 0 1 1 16 0"/><line x1="12" y1="17" x2="16" y2="11" class="r"/></svg>
+        Speed
+      </span>
+      <span class="pillar">
+        <svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3.2 8.7-7 10-3.8-1.3-7-5-7-10V6l7-3z"/><polyline points="9 12 11 14 15 10" class="r"/></svg>
+        Privacy
+      </span>
+      <span class="pillar">
+        <svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5"/><rect x="10" y="10" width="4" height="4" class="r"/><line x1="10" y1="3" x2="10" y2="7"/><line x1="14" y1="3" x2="14" y2="7"/><line x1="10" y1="17" x2="10" y2="21"/><line x1="14" y1="17" x2="14" y2="21"/><line x1="3" y1="10" x2="7" y2="10"/><line x1="3" y1="14" x2="7" y2="14"/><line x1="17" y1="10" x2="21" y2="10"/><line x1="17" y1="14" x2="21" y2="14"/></svg>
+        CPU
+      </span>
+    </div>
+  </footer>
+
+</div>
+
+<audio id="player" preload="auto"></audio>
+
+<script>
+const STYLES = {
+  natural: { speed: 1.00, controls: [-0.35, 0.00, 0.00, 0.00] },
+  normal:  { speed: 1.00, controls: [ 0.00, 0.00, 0.00, 0.00] },
+  calm:    { speed: 1.00, controls: [-0.60,-0.40,-0.40,-0.40] },
+  lively:  { speed: 1.00, controls: [ 0.30, 0.50, 0.90, 0.30] },
+  brisk:   { speed: 1.00, controls: [ 0.90, 0.10, 0.00, 0.20] },
+};
+
+const SAMPLES = {
+  numbers: {
+    mode: "write",
+    voice: "svaranva",
+    style: "natural",
+    text: "The train leaves at 14:30 from platform 3B. A ticket costs $4.50, and 25% of the seats are still free.\n\nMichelle and Marie have an appointment with Ms. Lopez on March 3rd at a quarter past nine.",
+  },
+  tagged: {
+    mode: "write",
+    voice: "svaranva",
+    style: "natural",
+    text: "[lively] We ((finally)) got the whole voice running offline in two point five megabytes! [pause:0.45] [calm] Now slow down and listen to the shift in tone... [pause:0.4] [whisper] Keep your voice down — nobody else knows about the launch yet. [pause:0.35] [firm] And every (((single))) word stays on this computer.",
+  },
+  story: {
+    mode: "write",
+    voice: "svaranva",
+    style: "calm",
+    text: "Just before dawn, the harbour fog lifts quietly from the cold granite pier. Across the bay, the first ferry horn echoes low over silver water, waking the lighthouse keeper from a short winter sleep.",
+  },
+  indian: {
+    mode: "write",
+    voice: "indian_woman",
+    style: "natural",
+    text: "Good morning! Your boarding pass for flight 6E 402 to Bengaluru is confirmed. Gate 14 opens at 08:45, and the journey takes two hours and fifteen minutes.",
+  },
+  dialogue: {
+    mode: "dialogue",
+    cues: [
+      { voice: "american_woman", style: "lively", pause_s: 0.35, text: "Welcome back! Did you really get all five voices running inside one offline Windows app?" },
+      { voice: "indian_man",     style: "natural", pause_s: 0.35, text: "Yes, every single voice runs locally on the CPU with zero internet, zero Python, and zero setup." },
+      { voice: "american_man",   style: "calm",    pause_s: 0.25, text: "And you can export a clean twenty-four kilohertz studio WAV or synced subtitles in one click." },
+    ],
+  },
+};
+
+const state = {
+  ready: false,
+  busy: false,
+  theme: "light",
+  mode: "write",
+  readAlong: false,
+  voice: "svaranva",
+  style: "natural",
+  speed: 1.00,
+  controls: [-0.35, 0.0, 0.0, 0.0],
+  dayFirst: true,
+  voices: [],
+  takeId: null,
+  duration: 0,
+  peaks: [],
+  words: [],
+  cues: SAMPLES.dialogue.cues.map(c => ({ ...c })),
+};
+
+const $ = id => document.getElementById(id);
+const audio = $("player");
+const canvas = $("scope");
+const ctx = canvas.getContext("2d");
+
+function fmtTime(s) {
+  if (!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s / 60);
+  const sec = s - m * 60;
+  return String(m).padStart(2, "0") + ":" + sec.toFixed(1).padStart(4, "0");
+}
+
+function setRail(msg, isErr = false) {
+  const el = $("railLeft");
+  el.textContent = msg;
+  el.className = isErr ? "err" : "";
+}
+
+function updateCounts() {
+  const txt = state.mode === "write"
+    ? $("editor").value
+    : state.cues.map(c => c.text).join(" ");
+  const words = txt.trim() ? txt.trim().split(/\s+/).length : 0;
+  const est = words ? Math.max(1, Math.round(words / 2.8)) : 0;
+  $("ledgerMeta").textContent = `${words} words · ~${est}s`;
+}
+
+function renderVoices() {
+  const grid = $("voiceGrid");
+  grid.innerHTML = "";
+  for (const v of state.voices) {
+    const btn = document.createElement("button");
+    btn.className = "voice-btn" + (state.voice === v.id ? " active" : "");
+    const region = v.id.startsWith("indian") ? "IN" : "US";
+    btn.innerHTML = `<span class="voice-name"><span>${v.label}</span><span class="voice-tag">${region}</span></span><span class="voice-desc">${v.desc}</span>`;
+    btn.onclick = () => {
+      state.voice = v.id;
+      renderVoices();
+    };
+    grid.appendChild(btn);
+  }
+}
+
+function syncSliders() {
+  $("sSpeed").value = state.speed.toFixed(2);
+  $("vSpeed").textContent = state.speed.toFixed(2) + "×";
+  const ids = [["sRate","vRate",0], ["sPitch","vPitch",1], ["sRange","vRange",2], ["sEnergy","vEnergy",3]];
+  for (const [sid, vid, idx] of ids) {
+    $(sid).value = state.controls[idx].toFixed(2);
+    const val = state.controls[idx];
+    $(vid).textContent = (val > 0 ? "+" : "") + val.toFixed(2);
+  }
+  document.querySelectorAll(".style-btn").forEach(b => {
+    b.classList.toggle("active", b.dataset.style === state.style);
+  });
+}
+
+function applyStyle(name) {
+  const s = STYLES[name];
+  if (!s) return;
+  state.style = name;
+  state.speed = s.speed;
+  state.controls = [...s.controls];
+  syncSliders();
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === mode));
+  $("writeView").style.display = mode === "write" ? "block" : "none";
+  $("tagBar").style.display = mode === "write" ? "flex" : "none";
+  $("btnEnhance").style.display = mode === "write" ? "inline-flex" : "none";
+  $("dialogueView").style.display = mode === "dialogue" ? "flex" : "none";
+  $("btnAddCue").style.display = mode === "dialogue" ? "inline-block" : "none";
+  if (mode === "dialogue") {
+    state.readAlong = false;
+    $("btnReadAlong").style.borderColor = "";
+    $("btnReadAlong").style.color = "";
+    renderDialogue();
+  }
+  updateCounts();
+}
+
+function renderDialogue() {
+  const wrap = $("dialogueView");
+  wrap.innerHTML = "";
+  const voiceOpts = state.voices.map(v => `<option value="${v.id}">${v.label} (${v.desc})</option>`).join("");
+  const styleOpts = Object.keys(STYLES).map(s => `<option value="${s}">${s[0].toUpperCase() + s.slice(1)}</option>`).join("");
+  state.cues.forEach((cue, i) => {
+    const card = document.createElement("div");
+    card.className = "cue-card";
+    card.innerHTML = `
+      <div class="cue-num">${String(i + 1).padStart(2, "0")}</div>
+      <div>
+        <div class="cue-head">
+          <select class="c-voice">${voiceOpts}</select>
+          <select class="c-style">${styleOpts}</select>
+          <label style="font-size:11.5px;color:var(--muted)">Pause <input class="c-pause" type="number" min="0" max="3" step="0.05" value="${cue.pause_s}"> s</label>
+          <div class="cue-spacer"></div>
+          <button class="cue-del" title="Remove cue">Remove</button>
+        </div>
+        <textarea class="cue-text" placeholder="Line spoken by this voice…"></textarea>
+      </div>`;
+    const selV = card.querySelector(".c-voice");
+    const selS = card.querySelector(".c-style");
+    const inpP = card.querySelector(".c-pause");
+    const ta = card.querySelector(".cue-text");
+    selV.value = cue.voice || "svaranva";
+    selS.value = cue.style || "natural";
+    ta.value = cue.text || "";
+    selV.onchange = () => { cue.voice = selV.value; };
+    selS.onchange = () => { cue.style = selS.value; };
+    inpP.oninput = () => { cue.pause_s = parseFloat(inpP.value) || 0; };
+    ta.oninput = () => { cue.text = ta.value; updateCounts(); };
+    card.querySelector(".cue-del").onclick = () => {
+      if (state.cues.length > 1) {
+        state.cues.splice(i, 1);
+        renderDialogue();
+        updateCounts();
+      }
+    };
+    wrap.appendChild(card);
+  });
+}
+
+function drawScope() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  const w = Math.max(1, Math.floor(rect.width * dpr));
+  const h = Math.max(1, Math.floor(rect.height * dpr));
+  if (canvas.width !== w || canvas.height !== h) {
+    canvas.width = w;
+    canvas.height = h;
+  }
+  ctx.clearRect(0, 0, w, h);
+
+  if (!state.peaks.length) return;
+
+  const cs = getComputedStyle(document.documentElement);
+  const idleCol = cs.getPropertyValue("--wave-idle").trim() || "#D4D4DA";
+  const inkCol = cs.getPropertyValue("--ink").trim() || "#111113";
+  const dur = state.duration || audio.duration || 1;
+  const progress = Math.max(0, Math.min(1, (audio.currentTime || 0) / dur));
+  const n = state.peaks.length;
+  const padX = 10 * dpr;
+  const usableW = Math.max(1, w - padX * 2);
+  const barW = usableW / n;
+  const playX = padX + progress * usableW;
+
+  ctx.lineCap = "round";
+  for (let i = 0; i < n; i++) {
+    const x = padX + i * barW + barW * 0.5;
+    const amp = Math.max(1.8 * dpr, state.peaks[i] * (h * 0.39));
+    ctx.strokeStyle = x <= playX ? "#E32135" : idleCol;
+    ctx.lineWidth = Math.max(1.8 * dpr, barW * 0.48);
+    ctx.beginPath();
+    ctx.moveTo(x, h / 2 - amp);
+    ctx.lineTo(x, h / 2 + amp);
+    ctx.stroke();
+  }
+
+  // Crisp playhead needle
+  ctx.lineCap = "butt";
+  ctx.strokeStyle = inkCol;
+  ctx.lineWidth = 1.75 * dpr;
+  ctx.beginPath();
+  ctx.moveTo(playX, 4 * dpr);
+  ctx.lineTo(playX, h - 4 * dpr);
+  ctx.stroke();
+}
+
+function renderReadAlong() {
+  const ra = $("readalong");
+  ra.innerHTML = "";
+  state.words.forEach((w, idx) => {
+    const span = document.createElement("span");
+    span.className = "w";
+    span.textContent = w.word;
+    span.dataset.idx = idx;
+    span.onclick = () => {
+      if (!state.takeId) return;
+      audio.currentTime = Math.max(0, w.start_s);
+      audio.play().catch(() => {});
+    };
+    ra.appendChild(span);
+    ra.appendChild(document.createTextNode(" "));
+  });
+}
+
+function updateReadAlongHighlight() {
+  const t = audio.currentTime || 0;
+  $("tcNow").textContent = fmtTime(t);
+  drawScope();
+  if (!state.readAlong || !state.words.length) return;
+  const spans = $("readalong").querySelectorAll(".w");
+  for (let i = 0; i < state.words.length; i++) {
+    const w = state.words[i];
+    const el = spans[i];
+    if (!el) continue;
+    const isNow = t >= w.start_s && t <= w.end_s + 0.04;
+    const isSpoken = t > w.end_s + 0.04;
+    el.className = "w" + (isNow ? " now" : isSpoken ? " spoken" : "");
+  }
+}
+
+function toggleReadAlong(force) {
+  if (state.mode !== "write" || !state.words.length) return;
+  state.readAlong = force !== undefined ? force : !state.readAlong;
+  $("editor").style.display = state.readAlong ? "none" : "block";
+  $("readalong").style.display = state.readAlong ? "block" : "none";
+  $("btnReadAlong").style.borderColor = state.readAlong ? "var(--red)" : "";
+  $("btnReadAlong").style.color = state.readAlong ? "var(--red)" : "";
+  updateReadAlongHighlight();
+}
+
+function renderLedger(resp) {
+  const left = $("ledgerLeft");
+  left.innerHTML = "";
+  if (resp.unsupported_tags && resp.unsupported_tags.length) {
+    const warn = document.createElement("span");
+    warn.style.color = "var(--red)";
+    warn.style.fontWeight = "600";
+    warn.textContent = `Not supported by 2.59 MB voice yet (${resp.unsupported_tags.map(t => "[" + t + "]").join(", ")}) → brief pause`;
+    left.appendChild(warn);
+  }
+  if (resp.active_tags && resp.active_tags.length) {
+    const t = document.createElement("span");
+    t.style.color = "var(--ink)";
+    t.style.fontWeight = "600";
+    t.textContent = `Performed: ${resp.active_tags.join(" ")}`;
+    left.appendChild(t);
+  }
+  if (resp.guessed && resp.guessed.length) {
+    const lbl = document.createElement("span");
+    lbl.textContent = "Guessed words:";
+    lbl.style.color = "var(--red)";
+    lbl.style.fontWeight = "600";
+    left.appendChild(lbl);
+    for (const g of resp.guessed) {
+      const b = document.createElement("button");
+      b.className = "guess-btn";
+      b.textContent = `${g.word} /${g.ipa}/`;
+      b.onclick = () => {
+        if (state.mode !== "write") return;
+        toggleReadAlong(false);
+        const ta = $("editor");
+        const re = new RegExp(`\\b${g.word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`);
+        if (re.test(ta.value)) {
+          ta.value = ta.value.replace(re, `[${g.word}](/${g.ipa}/)`);
+          setRail(`Inserted IPA markup for "${g.word}". Edit inside /.../ and press Speak.`);
+        }
+      };
+      left.appendChild(b);
+    }
+  } else if (!left.children.length) {
+    const s = document.createElement("span");
+    s.style.color = "var(--muted)";
+    s.textContent = "All words matched dictionary · Numbers expanded cleanly";
+    left.appendChild(s);
+  }
+}
+
+async function speak() {
+  if (!state.ready || state.busy) return;
+  const cues = state.mode === "write"
+    ? [{ text: $("editor").value, voice: state.voice, controls: state.controls, speed: state.speed, pause_s: 0.25 }]
+    : state.cues.map(c => {
+        const st = STYLES[c.style] || STYLES.natural;
+        return { text: c.text, voice: c.voice, controls: st.controls, speed: st.speed, pause_s: c.pause_s };
+      });
+
+  state.busy = true;
+  $("led").className = "led busy";
+  $("btnSpeak").disabled = true;
+  $("speakLabel").textContent = "Synthesizing…";
+  setRail("Synthesizing offline on local CPU…");
+
+  try {
+    const r = await fetch("/api/synth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ cues, day_first: state.dayFirst }),
+    });
+    const data = await r.json();
+    if (!r.ok || data.error) throw new Error(data.error || "Synthesis failed");
+
+    state.takeId = data.take_id;
+    state.duration = data.duration_s;
+    state.peaks = data.peaks;
+    state.words = data.words || [];
+
+    $("scopeEmpty").style.display = "none";
+    $("tcDur").textContent = fmtTime(data.duration_s);
+    $("tcNow").textContent = "00:00.0";
+    $("telRtfx").textContent = `${data.rtfx.toFixed(1)}× real-time`;
+    $("telMs").textContent = `${Math.round(data.synth_ms)} ms`;
+    $("btnPlay").disabled = false;
+    $("btnStop").disabled = false;
+    $("btnExportWav").disabled = false;
+    $("btnExportSrt").disabled = false;
+    $("btnReadAlong").disabled = state.mode !== "write" || !state.words.length;
+
+    renderReadAlong();
+    renderLedger(data);
+
+    audio.src = data.audio_url;
+    audio.load();
+    drawScope();
+    setRail(`Generated ${data.duration_s.toFixed(2)} s in ${Math.round(data.synth_ms)} ms (${data.rtfx.toFixed(1)}× real-time)`);
+    if ($("chkAutoPlay").checked) {
+      await audio.play();
+    }
+  } catch (err) {
+    setRail(err.message || String(err), true);
+  } finally {
+    state.busy = false;
+    $("led").className = "led ready";
+    $("btnSpeak").disabled = false;
+    $("speakLabel").textContent = "Speak";
+  }
+}
+
+let rafId = null;
+function tick() {
+  updateReadAlongHighlight();
+  if (!audio.paused && !audio.ended) {
+    rafId = requestAnimationFrame(tick);
+  }
+}
+
+audio.addEventListener("play", () => {
+  $("iconPlay").style.display = "none";
+  $("iconPause").style.display = "block";
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(tick);
+});
+audio.addEventListener("pause", () => {
+  $("iconPlay").style.display = "block";
+  $("iconPause").style.display = "none";
+  cancelAnimationFrame(rafId);
+  updateReadAlongHighlight();
+});
+audio.addEventListener("ended", () => {
+  if (!audio.loop) {
+    $("iconPlay").style.display = "block";
+    $("iconPause").style.display = "none";
+  }
+  updateReadAlongHighlight();
+});
+
+$("btnPlay").onclick = () => {
+  if (!state.takeId) return;
+  if (audio.paused) audio.play().catch(() => {});
+  else audio.pause();
+};
+$("btnStop").onclick = () => {
+  audio.pause();
+  audio.currentTime = 0;
+  updateReadAlongHighlight();
+};
+$("btnLoop").onclick = () => {
+  audio.loop = !audio.loop;
+  $("btnLoop").classList.toggle("active", audio.loop);
+};
+
+$("btnTheme").onclick = () => {
+  state.theme = state.theme === "light" ? "dark" : "light";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  drawScope();
+};
+
+let dragging = false;
+function seekAt(clientX) {
+  if (!state.takeId || !state.duration) return;
+  const rect = $("scopeWrap").getBoundingClientRect();
+  const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+  audio.currentTime = frac * (audio.duration || state.duration);
+  updateReadAlongHighlight();
+}
+$("scopeWrap").addEventListener("pointerdown", e => {
+  dragging = true;
+  $("scopeWrap").setPointerCapture(e.pointerId);
+  seekAt(e.clientX);
+});
+$("scopeWrap").addEventListener("pointermove", e => { if (dragging) seekAt(e.clientX); });
+$("scopeWrap").addEventListener("pointerup", () => { dragging = false; });
+
+$("btnSpeak").onclick = speak;
+$("btnReadAlong").onclick = () => toggleReadAlong();
+$("editor").addEventListener("input", updateCounts);
+
+document.querySelectorAll(".mode-tab").forEach(tab => {
+  tab.onclick = () => setMode(tab.dataset.mode);
+});
+document.querySelectorAll(".style-btn").forEach(btn => {
+  btn.onclick = () => applyStyle(btn.dataset.style);
+});
+$("btnResetControls").onclick = () => applyStyle("natural");
+
+const sliderDefs = [
+  ["sSpeed", "vSpeed", v => { state.speed = v; return v.toFixed(2) + "×"; }, 1.00],
+  ["sRate",  "vRate",  v => { state.controls[0] = v; return (v > 0 ? "+" : "") + v.toFixed(2); }, 0.00],
+  ["sPitch", "vPitch", v => { state.controls[1] = v; return (v > 0 ? "+" : "") + v.toFixed(2); }, 0.00],
+  ["sRange", "vRange", v => { state.controls[2] = v; return (v > 0 ? "+" : "") + v.toFixed(2); }, 0.00],
+  ["sEnergy","vEnergy",v => { state.controls[3] = v; return (v > 0 ? "+" : "") + v.toFixed(2); }, 0.00],
+];
+for (const [sid, vid, setter, zeroVal] of sliderDefs) {
+  const el = $(sid);
+  el.oninput = () => {
+    state.style = "";
+    document.querySelectorAll(".style-btn").forEach(b => b.classList.remove("active"));
+    $(vid).textContent = setter(parseFloat(el.value));
+  };
+  el.ondblclick = () => {
+    el.value = zeroVal.toFixed(2);
+    el.oninput();
+  };
+}
+
+$("dfDay").onclick = () => { state.dayFirst = true; $("dfDay").classList.add("active"); $("dfMonth").classList.remove("active"); };
+$("dfMonth").onclick = () => { state.dayFirst = false; $("dfMonth").classList.add("active"); $("dfDay").classList.remove("active"); };
+
+document.querySelectorAll(".chip[data-sample]").forEach(btn => {
+  btn.onclick = () => {
+    const s = SAMPLES[btn.dataset.sample];
+    if (!s) return;
+    if (s.mode === "dialogue") {
+      state.cues = s.cues.map(c => ({ ...c }));
+      setMode("dialogue");
+    } else {
+      toggleReadAlong(false);
+      setMode("write");
+      $("editor").value = s.text;
+      state.voice = s.voice;
+      renderVoices();
+      applyStyle(s.style);
+      updateCounts();
+    }
+    setRail("Loaded sample script. Press Ctrl+Enter to speak.");
+  };
+});
+
+$("btnAddCue").onclick = () => {
+  const nextVoice = state.voices[(state.cues.length) % Math.max(1, state.voices.length)]?.id || "svaranva";
+  state.cues.push({ voice: nextVoice, style: "natural", pause_s: 0.30, text: "" });
+  renderDialogue();
+};
+
+$("btnIpaHelp").onclick = () => {
+  if (state.mode !== "write") return;
+  toggleReadAlong(false);
+  const ta = $("editor");
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  const sel = ta.value.slice(start, end) || "Svaranva";
+  const ins = `[${sel}](/svɑɹˈɑnvə/)`;
+  ta.setRangeText(ins, start, end, "select");
+  ta.focus();
+};
+
+document.querySelectorAll(".tag-pill[data-tag], .tag-pill[data-wrap]").forEach(btn => {
+  btn.onclick = () => {
+    if (state.mode !== "write") return;
+    toggleReadAlong(false);
+    const ta = $("editor");
+    const start = ta.selectionStart, end = ta.selectionEnd;
+    if (btn.dataset.wrap === "stress") {
+      const sel = ta.value.slice(start, end) || "word";
+      ta.setRangeText(`((${sel}))`, start, end, "select");
+    } else {
+      const tag = btn.dataset.tag;
+      ta.setRangeText(tag, start, end, "end");
+    }
+    ta.focus();
+    updateCounts();
+  };
+});
+
+$("btnEnhance").onclick = async () => {
+  if (state.mode !== "write") return;
+  toggleReadAlong(false);
+  const ta = $("editor");
+  if (!ta.value.trim()) return;
+  const r = await fetch("/api/enhance", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text: ta.value }),
+  });
+  const d = await r.json();
+  if (d.error) {
+    setRail(d.error, true);
+    return;
+  }
+  ta.value = d.marked || ta.value;
+  updateCounts();
+  const note = (d.reasons && d.reasons.length) ? d.reasons.slice(0, 4).join(" · ") : "Text cleaned & structured";
+  setRail(`Enhanced: ${note}`);
+};
+
+$("btnExportWav").onclick = async () => {
+  const r = await fetch("/api/export_wav", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ take_id: state.takeId, suggested_name: `svaranva-${state.voice}.wav` }),
+  });
+  const d = await r.json();
+  if (d.error) setRail(d.error, true);
+  else if (d.saved) setRail(`Saved 24 kHz WAV (${(d.bytes / 1024).toFixed(0)} KB) → ${d.path}`);
+};
+
+$("btnExportSrt").onclick = async () => {
+  const r = await fetch("/api/export_srt", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ take_id: state.takeId, suggested_name: `svaranva-${state.voice}.srt` }),
+  });
+  const d = await r.json();
+  if (d.error) setRail(d.error, true);
+  else if (d.saved) setRail(`Saved synced SRT captions → ${d.path}`);
+};
+
+$("btnOpenTxt").onclick = async () => {
+  const r = await fetch("/api/open_text", { method: "POST" });
+  const d = await r.json();
+  if (d.error) setRail(d.error, true);
+  else if (d.opened) {
+    toggleReadAlong(false);
+    setMode("write");
+    $("editor").value = d.text;
+    updateCounts();
+    setRail(`Loaded ${d.name}`);
+  }
+};
+
+$("btnSaveProj").onclick = async () => {
+  const proj = {
+    mode: state.mode,
+    text: $("editor").value,
+    voice: state.voice,
+    style: state.style,
+    speed: state.speed,
+    controls: state.controls,
+    day_first: state.dayFirst,
+    cues: state.cues.map(c => ({
+      text: c.text,
+      voice: c.voice,
+      controls: (STYLES[c.style] || STYLES.natural).controls,
+      speed: (STYLES[c.style] || STYLES.natural).speed,
+      pause_s: c.pause_s,
+    })),
+  };
+  const r = await fetch("/api/save_project", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(proj),
+  });
+  const d = await r.json();
+  if (d.error) setRail(d.error, true);
+  else if (d.saved) setRail(`Saved project → ${d.path}`);
+};
+
+$("btnOpenProj").onclick = async () => {
+  const r = await fetch("/api/open_project", { method: "POST" });
+  const d = await r.json();
+  if (d.error) setRail(d.error, true);
+  else if (d.opened && d.project) {
+    const p = d.project;
+    $("editor").value = p.text || "";
+    state.voice = p.voice || "svaranva";
+    state.style = p.style || "natural";
+    state.speed = p.speed || 1.0;
+    state.controls = p.controls || [-0.35, 0, 0, 0];
+    state.dayFirst = p.day_first !== undefined ? p.day_first : true;
+    state.cues = (p.cues || []).map(c => ({ voice: c.voice, style: "natural", pause_s: c.pause_s ?? 0.3, text: c.text }));
+    if (!state.cues.length) state.cues = SAMPLES.dialogue.cues.map(c => ({ ...c }));
+    renderVoices();
+    syncSliders();
+    setMode(p.mode === "dialogue" ? "dialogue" : "write");
+    setRail("Project loaded.");
+  }
+};
+
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey && e.key === "Enter") { e.preventDefault(); speak(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === "s") { e.preventDefault(); if (!$("btnExportWav").disabled) $("btnExportWav").click(); }
+  else if (e.ctrlKey && e.key.toLowerCase() === "o") { e.preventDefault(); $("btnOpenTxt").click(); }
+  else if (e.key === "Escape") { $("btnStop").click(); }
+});
+window.addEventListener("resize", drawScope);
+
+async function boot() {
+  updateCounts();
+  syncSliders();
+  drawScope();
+  try {
+    const r = await fetch("/api/info");
+    const info = await r.json();
+    if (!r.ok || info.error) throw new Error(info.error || "Engine init failed");
+    state.voices = info.voices || [];
+    state.dayFirst = Boolean(info.default_day_first);
+    $("dfDay").classList.toggle("active", state.dayFirst);
+    $("dfMonth").classList.toggle("active", !state.dayFirst);
+    state.ready = true;
+    $("led").className = "led ready";
+    $("statusText").textContent = `Ready · ${state.voices.length} voices embedded`;
+    $("btnSpeak").disabled = false;
+    renderVoices();
+    renderDialogue();
+  } catch (err) {
+    $("led").className = "led busy";
+    $("statusText").textContent = "Startup error";
+    setRail(err.message || String(err), true);
+  }
+}
+boot();
+</script>
+</body>
+</html>
